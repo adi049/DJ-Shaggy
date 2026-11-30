@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, FolderPlus, Music2, Plus, RefreshCw, Save, Trash2, Upload, Eye, EyeOff } from 'lucide-react';
 import { AdminHeader, Field, inputCls } from './AdminLayout';
 import { Loader, EmptyState } from '../../components/UI';
-import { uploadImage } from '../../lib/api';
+import { uploadMusicArtwork } from '../../lib/musicLibrary';
 import {
   createMusicFolder, deleteMusicItem, getMusicFolders, getMusicTracks,
   updateMusicFolder, updateMusicTrack, uploadMusicTrack,
@@ -53,7 +53,7 @@ export default function MusicLibraryAdmin() {
   const uploadArtwork = async (file: File, target: 'folder' | 'track') => {
     setBusy(true); setError('');
     try {
-      const result = await uploadImage('artwork', file, true);
+      const result = await uploadMusicArtwork(file);
       if (!result.url) throw new Error('Artwork upload returned no URL.');
       if (target === 'folder') setFolderDraft(v => ({ ...v, cover_image_url: result.url! }));
       else setTrackDraft(v => ({ ...v, cover_image_url: result.url! }));
