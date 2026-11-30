@@ -25,6 +25,16 @@ Deno.serve(async(req:Request)=>{
   if(req.method==='POST'){
    if((req.headers.get('content-type')||'').includes('multipart/form-data')){
     const f=await req.formData(), file=f.get('file'), previewFile=f.get('preview_file'), folderId=String(f.get('folder_id')||''), title=String(f.get('title')||'').trim();
+    if(String(f.get('action')||'')==='upload-artwork'){
+     if(!(file instanceof File))return err(req,400,'Artwork file is required');
+     if(file.size<1||file.size>6*1024*1024)return err(req,413,'Artwork must be between 1 byte and 6 MB');
+     if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))return err(req,415,'Artwork must be JPG, PNG, WEBP or AVIF');
+     const path='music-library/'+crypto.randomUUID()+'.'+ext(file.name);
+     const {error:ue}=await sb.storage.from('artwork').upload(path,file,{contentType:file.type,upsert:false});if(ue)throw ue;
+     const {data:pub}=sb.storage.from('artwork').getPublicUrl(path);
+     await audit(actor,'music_artwork_upload','Uploaded music artwork '+path);
+     return json(req,{url:pub.publicUrl,path},201);
+    }
     if(!(file instanceof File)||!folderId||!title)return err(req,400,'Audio file, folder_id and title are required');
     if(file.size<1||file.size>MAX_BYTES)return err(req,413,'Audio must be between 1 byte and 100 MB');
     if(!AUDIO_TYPES.has(file.type))return err(req,415,'Unsupported audio format');
