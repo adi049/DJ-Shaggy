@@ -53,6 +53,12 @@ export function updateMusicTrack(input: Partial<MusicTrack> & { id: string }) {
 export function uploadMusicTrack(form: FormData) {
   return request<MusicTrack>('', { method: 'POST', body: form });
 }
+export function uploadMusicArtwork(file: File) {
+  const form = new FormData();
+  form.set('action', 'upload-artwork');
+  form.set('file', file);
+  return request<{ url: string; path: string }>('', { method: 'POST', body: form });
+}
 export function deleteMusicItem(type: 'folder' | 'track', id: string) {
   return request<{ ok: boolean }>('', { method: 'DELETE', body: JSON.stringify({ type, id }) });
 }
