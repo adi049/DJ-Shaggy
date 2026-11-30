@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, FolderOpen, Music2 } from 'lucide-react';
+import { ArrowLeft, Music2 } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
 import { PageHeader, Loader, EmptyState } from '../components/UI';
 import { getPublicMusicFolders, getPublicMusicTracks, type MusicFolder, type MusicTrack } from '../lib/musicLibrary';
