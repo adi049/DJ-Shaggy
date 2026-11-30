@@ -41,6 +41,14 @@ export function getMusicFolders(parentId: string | null = null) {
 export function getMusicTracks(folderId: string) {
   return request<{ folders: MusicFolder[]; tracks: MusicTrack[] }>('?all=1&folder_id=' + encodeURIComponent(folderId));
 }
+export function getPublicMusicFolders(parentId: string | null = null) {
+  const q = new URLSearchParams();
+  if (parentId) q.set('parent_id', parentId);
+  return request<{ folders: MusicFolder[]; tracks: MusicTrack[] }>(q.toString() ? '?' + q.toString() : '', {}, false);
+}
+export function getPublicMusicTracks(folderId: string) {
+  return request<{ folders: MusicFolder[]; tracks: MusicTrack[] }>('?folder_id=' + encodeURIComponent(folderId), {}, false);
+}
 export function createMusicFolder(input: Partial<MusicFolder> & { name: string; parent_id?: string | null }) {
   return request<MusicFolder>('', { method: 'POST', body: JSON.stringify({ action: 'create-folder', ...input }) });
 }
