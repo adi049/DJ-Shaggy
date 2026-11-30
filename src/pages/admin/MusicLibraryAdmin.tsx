@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, FolderPlus, Music2, Plus, RefreshCw, Save, Trash2, Upload, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, FolderPlus, Music2, RefreshCw, Save, Trash2, Upload, Eye, EyeOff } from 'lucide-react';
 import { AdminHeader, Field, inputCls } from './AdminLayout';
 import { Loader, EmptyState } from '../../components/UI';
 import { uploadMusicArtwork } from '../../lib/musicLibrary';
@@ -64,7 +64,7 @@ export default function MusicLibraryAdmin() {
     if (!folderDraft.name.trim()) return setError('Enter a folder name.');
     setBusy(true); setError('');
     try {
-      const created = await createMusicFolder({ ...folderDraft, parent_id: category?.id ?? null });
+      await createMusicFolder({ ...folderDraft, parent_id: category?.id ?? null });
       setFolderDraft({ name: '', description: '', cover_image_url: '', is_published: false });
       setShowFolderForm(false);
       if (category) await loadCategory(category); else await loadRoot();
