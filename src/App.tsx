@@ -16,6 +16,7 @@ import InstagramFloat from './components/InstagramFloat';
 
 import Home from './pages/Home';
 import Catalogue from './pages/Catalogue';
+import MusicLibrary from './pages/MusicLibrary';
 import BestSellers from './pages/BestSellers';
 import Genres from './pages/Genres';
 import GenreDetail from './pages/GenreDetail';
@@ -61,6 +62,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/catalogue" element={<Catalogue />} />
+          <Route path="/music-library" element={<MusicLibrary />} />
           <Route path="/best-sellers" element={<BestSellers />} />
           <Route path="/genres" element={<Genres />} />
           <Route path="/genres/:slug" element={<GenreDetail />} />
