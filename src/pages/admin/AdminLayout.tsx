@@ -2,7 +2,7 @@ import { NavLink, Routes, Route, Link, Navigate, useNavigate } from 'react-route
 import {
   LayoutDashboard, Package, Disc3, FolderDown, Layers, Boxes, Tags,
   HelpCircle, Settings, LogOut, MessageSquare, ExternalLink, Menu, X, Inbox,
-  Home, Images, Users, PenLine,
+  Home, Images, Users, PenLine, Music2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
@@ -22,12 +22,14 @@ import FaqsAdmin from './FaqsAdmin';
 import MessagesAdmin from './MessagesAdmin';
 import PostsAdmin from './PostsAdmin';
 import SettingsAdmin from './SettingsAdmin';
+import MusicLibraryAdmin from './MusicLibraryAdmin';
 
 const NAV = [
   { to: '', icon: LayoutDashboard, label: 'Dashboard', end: true },
   { to: 'orders', icon: Package, label: 'Orders' },
   { to: 'customers', icon: Users, label: 'Customers' },
   { to: 'products', icon: Disc3, label: 'Products' },
+  { to: 'music-library', icon: Music2, label: 'Music Library' },
   { to: 'drive', icon: FolderDown, label: 'Drive Manager' },
   { to: 'homepage', icon: Home, label: 'Homepage' },
   { to: 'gallery', icon: Images, label: 'Gallery' },
@@ -105,6 +107,7 @@ export default function AdminLayout() {
             <Route path="homepage" element={<HomepageAdmin />} />
             <Route path="gallery" element={<GalleryAdmin />} />
             <Route path="products" element={<ProductsAdmin />} />
+            <Route path="music-library" element={<MusicLibraryAdmin />} />
             <Route path="drive" element={<DriveAdmin />} />
             <Route path="taxonomy" element={<TaxonomyAdmin />} />
             <Route path="bundles" element={<BundlesAdmin />} />
