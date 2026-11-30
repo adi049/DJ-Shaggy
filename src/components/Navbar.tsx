@@ -11,6 +11,7 @@ import { cx } from '../lib/utils';
 
 const LINKS = [
   { to: '/catalogue', label: 'Catalogue' },
+  { to: '/music-library', label: 'Music Library' },
   { to: '/best-sellers', label: 'Best Sellers' },
   { to: '/collections', label: 'Collections' },
   { to: '/bundles', label: 'Bundles' },
