@@ -62,6 +62,7 @@ export default function Checkout() {
         },
       });
       setOrder(res);
+      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: res.id, email: form.email.trim().toLowerCase() }));
       setStep(2);
     } catch (e: any) {
       setSubmitErr(e.message);
