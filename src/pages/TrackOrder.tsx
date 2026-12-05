@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Search, Package } from 'lucide-react';
-import { apiFetch } from '../lib/api';
+import supabase from '../lib/supabase';
 import { useSEO } from '../hooks/useSEO';
 import type { Order } from '../lib/types';
 import { PageHeader, StatusPill } from '../components/UI';
@@ -18,7 +18,11 @@ export default function TrackOrder() {
     e.preventDefault();
     setBusy(true); setError(''); setOrder(null);
     try {
-      const o = await apiFetch<Order>(`/api/orders?id=${encodeURIComponent(id.trim())}&email=${encodeURIComponent(email.trim())}`);
+      const { data: o, error: lookupError } = await supabase.functions.invoke<Order & { error?: string }>('order-lookup', {
+        body: { id: id.trim().toUpperCase(), email: email.trim().toLowerCase() },
+      });
+      if (lookupError) throw new Error(lookupError.message || 'Could not connect to order service.');
+      if (!o || o.error) throw new Error(o?.error || 'Order not found. Check Order ID and checkout email.');
       setOrder(o);
     } catch (err: any) {
       setError(err.message);
