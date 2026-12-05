@@ -33,7 +33,7 @@ export default function OrderConfirmation() {
       if (!o || o.error) throw new Error(o?.error || 'Order could not be found. Check your Order ID and checkout email.');
       setOrder(o);
       setEmailInput(o.email || email);
-      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));\n      setEmailInput(o.email || email);\n      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));
+      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));
     } catch (e: any) {
       setError(e.message);
     } finally {
