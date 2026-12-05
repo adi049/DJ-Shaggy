@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { CheckCircle2, Download, Clock, ExternalLink } from 'lucide-react';
-import { apiFetch } from '../lib/api';
+import supabase from '../lib/supabase';
 import { useSEO } from '../hooks/useSEO';
 import { useSettings } from '../context/SettingsContext';
 import type { Order } from '../lib/types';
@@ -21,7 +21,11 @@ export default function OrderConfirmation() {
   const load = async (email: string) => {
     setLoading(true); setError('');
     try {
-      const o = await apiFetch<Order>(`/api/orders?id=${encodeURIComponent(id || '')}&email=${encodeURIComponent(email)}`);
+      const { data: o, error: lookupError } = await supabase.functions.invoke<Order & { error?: string }>('order-lookup', {
+        body: { id: id || '', email: email.trim().toLowerCase() },
+      });
+      if (lookupError) throw new Error(lookupError.message || 'Could not connect to the order service. Please try again.');
+      if (!o || o.error) throw new Error(o?.error || 'Order could not be found. Check your Order ID and checkout email.');
       setOrder(o);
     } catch (e: any) {
       setError(e.message);
