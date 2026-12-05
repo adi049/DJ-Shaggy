@@ -16,7 +16,12 @@ export default function OrderConfirmation() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [emailInput, setEmailInput] = useState(() => {\n    try {\n      const last = JSON.parse(sessionStorage.getItem('djs_last_order') || 'null');\n      return last?.id === id ? String(last.email || '') : '';\n    } catch { return ''; }\n  });
+  const [emailInput, setEmailInput] = useState(() => {
+    try {
+      const last = JSON.parse(sessionStorage.getItem('djs_last_order') || 'null');
+      return last?.id === id ? String(last.email || '') : '';
+    } catch { return ''; }
+  });
 
   const load = async (email: string) => {
     setLoading(true); setError('');
@@ -26,7 +31,7 @@ export default function OrderConfirmation() {
       });
       if (lookupError) throw new Error(lookupError.message || 'Could not connect to the order service. Please try again.');
       if (!o || o.error) throw new Error(o?.error || 'Order could not be found. Check your Order ID and checkout email.');
-      setOrder(o);
+      setOrder(o);\n      setEmailInput(o.email || email);\n      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));
     } catch (e: any) {
       setError(e.message);
     } finally {
