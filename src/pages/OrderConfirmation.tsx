@@ -16,7 +16,7 @@ export default function OrderConfirmation() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [emailInput, setEmailInput] = useState('');
+  const [emailInput, setEmailInput] = useState(() => {\n    try {\n      const last = JSON.parse(sessionStorage.getItem('djs_last_order') || 'null');\n      return last?.id === id ? String(last.email || '') : '';\n    } catch { return ''; }\n  });
 
   const load = async (email: string) => {
     setLoading(true); setError('');
@@ -37,7 +37,7 @@ export default function OrderConfirmation() {
   useEffect(() => {
     try {
       const last = JSON.parse(sessionStorage.getItem('djs_last_order') || 'null');
-      if (last && last.id === id) { load(last.email); return; }
+      if (last && last.id === id && last.email) { setEmailInput(last.email); load(last.email); return; }
     } catch { /* ignore */ }
     setLoading(false);
   }, [id]);
@@ -84,7 +84,7 @@ export default function OrderConfirmation() {
         <div className="mt-8 rounded-2xl border border-line bg-panel p-6">
           <h2 className="font-display text-base font-bold">Items</h2>
           <ul className="mt-3 divide-y divide-line">
-            {order.items.map((it, i) => (
+            {(Array.isArray(order.items) ? order.items : []).map((it, i) => (
               <li key={i} className="flex items-center justify-between gap-4 py-3">
                 <span className="text-sm text-silver">{it.name}</span>
                 <span className="flex items-center gap-3">
