@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send } from 'lucide-react';
-import { apiFetch } from '../lib/api';
+import supabase from '../lib/supabase';
 import { useSettings } from '../context/SettingsContext';
 import { inr } from '../lib/utils';
 
@@ -49,10 +49,11 @@ export default function Chatbot() {
     setMsgs((m) => [...m, { role: 'user', content: message }]);
     setBusy(true);
     try {
-      const res = await apiFetch<{ reply: string; products?: ChatProduct[] }>('/api/chat', {
-        method: 'POST',
+      const { data: res, error } = await supabase.functions.invoke<{ reply: string; products?: ChatProduct[]; error?: string }>('chat', {
         body: { message, history: msgs.slice(-6) },
       });
+      if (error) throw new Error(error.message || 'Assistant connection failed. Please try again.');
+      if (!res?.reply) throw new Error(res?.error || 'Assistant returned an empty response.');
       setMsgs((m) => [...m, { role: 'assistant', content: res.reply, products: res.products }]);
     } catch (e: any) {
       setMsgs((m) => [...m, { role: 'assistant', content: e.message || 'Chat is unavailable right now. Please use the Contact page.' }]);
