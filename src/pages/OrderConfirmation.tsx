@@ -31,7 +31,9 @@ export default function OrderConfirmation() {
       });
       if (lookupError) throw new Error(lookupError.message || 'Could not connect to the order service. Please try again.');
       if (!o || o.error) throw new Error(o?.error || 'Order could not be found. Check your Order ID and checkout email.');
-      setOrder(o);\n      setEmailInput(o.email || email);\n      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));
+      setOrder(o);
+      setEmailInput(o.email || email);
+      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));\n      setEmailInput(o.email || email);\n      sessionStorage.setItem('djs_last_order', JSON.stringify({ id: o.id, email: o.email || email }));
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -85,8 +87,19 @@ export default function OrderConfirmation() {
         </div>
       </Reveal>
 
-      <Reveal delay={0.1}>
+      <Reveal delay={0.08}>
         <div className="mt-8 rounded-2xl border border-line bg-panel p-6">
+          <h2 className="font-display text-base font-bold">Customer details</h2>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className="text-xs text-muted">Full name</dt><dd className="mt-1 text-silver">{(order as any).customer_name || '—'}</dd></div>
+            <div><dt className="text-xs text-muted">Email</dt><dd className="mt-1 break-all text-silver">{order.email}</dd></div>
+            {(order as any).phone && <div><dt className="text-xs text-muted">Phone / WhatsApp</dt><dd className="mt-1 text-silver">{(order as any).phone}</dd></div>}
+          </dl>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.12}>
+        <div className="mt-5 rounded-2xl border border-line bg-panel p-6">
           <h2 className="font-display text-base font-bold">Items</h2>
           <ul className="mt-3 divide-y divide-line">
             {(Array.isArray(order.items) ? order.items : []).map((it, i) => (
