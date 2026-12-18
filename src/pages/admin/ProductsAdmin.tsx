@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, X, RefreshCw, Upload, Eye, EyeOff, FolderOpen, ExternalLink, FileAudio, Unlink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { apiFetch, uploadImage, uploadContent, storagePathFromUrl, deleteStorageObject } from '../../lib/api';
+import { uploadPreviewAudio } from '../../lib/previewAudioUpload';
 import { useEsc } from '../../hooks/useEsc';
 import type { Product, Genre, Collection } from '../../lib/types';
 import { AdminHeader, inputCls, Field } from './AdminLayout';
@@ -13,7 +14,7 @@ const EMPTY: Partial<Product> = {
   tags: [], is_bestseller: false, is_featured: false, status: 'draft',
   artwork_url: '', preview_note: '320kbps MP3 • Mixed & mastered by DJ SHAGGY • Club-ready edits',
   genre_id: null, collection_id: null, collection_ids: [], delivery_link: '', drive_folder_url: '', drive_folder_id: '',
-  preview_audio_url: '', sort_order: 0, is_available: true,
+  preview_audio_url: '', preview_audio_tracks: [], sort_order: 0, is_available: true,
 };
 
 interface LinkedTrack { id: number; file_id: string; name: string; mime: string; size_bytes: number; modified_at: string | null; parent_path: string }
@@ -29,6 +30,7 @@ export default function ProductsAdmin() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [audioPct, setAudioPct] = useState(0);
+  const [audioStatus, setAudioStatus] = useState('');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
@@ -65,7 +67,15 @@ export default function ProductsAdmin() {
 
   const openEditor = (p?: Product) => {
     setError('');
-    setEditing(p ? { ...p, collection_ids: p.collection_ids || (p.collection_id ? [p.collection_id] : []) } : { ...EMPTY });
+    const previewTracks = Array.isArray(p?.preview_audio_tracks) && p.preview_audio_tracks.length
+      ? p.preview_audio_tracks
+      : (p?.preview_audio_url ? [{ name: 'Preview audio', url: p.preview_audio_url, size: 0 }] : []);
+    setEditing(p ? {
+      ...p,
+      preview_audio_tracks: previewTracks,
+      preview_audio_url: previewTracks[0]?.url || '',
+      collection_ids: p.collection_ids || (p.collection_id ? [p.collection_id] : []),
+    } : { ...EMPTY, preview_audio_tracks: [] });
     setTagsText((p?.tags || []).join(', '));
     setTracks([]);
     setContentFiles([]);
@@ -88,6 +98,8 @@ export default function ProductsAdmin() {
       const cids = (editing.collection_ids || []).map(Number).filter(Boolean);
       const body = {
         ...editing,
+        preview_audio_tracks: editing.preview_audio_tracks || [],
+        preview_audio_url: editing.preview_audio_tracks?.[0]?.url || editing.preview_audio_url || '',
         tags: tagsText.split(',').map((t) => t.trim()).filter(Boolean),
         genre_id: editing.genre_id || null,
         collection_ids: cids,
@@ -146,6 +158,44 @@ export default function ProductsAdmin() {
     if (!confirm(`Delete "${p.name}" permanently?\n\u2022 Past orders keep their purchase snapshots.${driveNote}`)) return;
     await apiFetch('/api/products', { method: 'DELETE', auth: true, body: { id: p.id } }).catch(() => {});
     load();
+  };
+
+  const uploadPreviewAudios = async (fileList: FileList | null) => {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const existing = editing?.preview_audio_tracks || [];
+    if (existing.length + files.length > 50) {
+      setError('A single product can have up to 50 preview audio tracks.');
+      return;
+    }
+    setError('');
+    for (let index = 0; index < files.length; index++) {
+      const file = files[index];
+      setAudioStatus(`Uploading ${index + 1}/${files.length}: ${file.name}`);
+      setAudioPct(1);
+      try {
+        const uploaded = await uploadPreviewAudio(file, setAudioPct);
+        setEditing((current) => {
+          if (!current) return current;
+          const next = [...(current.preview_audio_tracks || []), uploaded];
+          return { ...current, preview_audio_tracks: next, preview_audio_url: next[0]?.url || '' };
+        });
+      } catch (err: any) {
+        setError(`${file.name}: ${err.message || 'Upload failed'}`);
+        break;
+      } finally {
+        setAudioPct(0);
+      }
+    }
+    setAudioStatus('');
+  };
+
+  const removePreviewAudio = (url: string) => {
+    setEditing((current) => {
+      if (!current) return current;
+      const next = (current.preview_audio_tracks || []).filter((track) => track.url !== url);
+      return { ...current, preview_audio_tracks: next, preview_audio_url: next[0]?.url || '' };
+    });
   };
 
   const uploadArt = async (file: File) => {
@@ -323,32 +373,39 @@ export default function ProductsAdmin() {
                     placeholder="bollywood, remix, wedding" />
                 </Field>
 
-                <Field label="Preview audio (optional)" hint="MP3/WAV/M4A, max 15 MB • shown as a player on the playlist page">
-                  <div className="flex items-center gap-3">
+                <Field label={`Preview audio tracks (${(editing.preview_audio_tracks || []).length}/50)`} hint="Add multiple MP3/WAV/M4A/AAC/OGG/FLAC previews. Up to 50 tracks per product, 100 MB per file. Large files upload directly to resumable Supabase Storage.">
+                  <div className="flex flex-wrap items-center gap-3">
                     <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3.5 py-2 text-xs font-semibold text-silver hover:border-gold/50">
-                      <Upload size={14} /> {audioPct > 0 && audioPct < 100 ? `Uploading ${audioPct}%` : 'Upload audio'}
-                      <input type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a" className="hidden"
-                        onChange={async (e) => {
-                          const f = e.target.files?.[0]; if (!f) return;
-                          setAudioPct(1);
-                          try {
-                            const { url } = await uploadImage('audio', f, true, setAudioPct);
-                            if (url) setEditing((x) => x && { ...x, preview_audio_url: url });
-                          } catch (err: any) { setError(err.message); }
-                          setAudioPct(0);
-                        }} />
+                      <Upload size={14} /> {audioPct > 0 && audioPct < 100 ? `Uploading ${audioPct}%` : 'Add audio files'}
+                      <input type="file" multiple accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/flac" className="hidden"
+                        onChange={(e) => { void uploadPreviewAudios(e.currentTarget.files); e.currentTarget.value = ''; }} />
                     </label>
-                    {editing.preview_audio_url && (
-                      <button type="button" onClick={() => setEditing({ ...editing, preview_audio_url: '' })}
-                        className="text-xs text-crimson hover:underline">Remove audio</button>
+                    {!!(editing.preview_audio_tracks || []).length && (
+                      <span className="text-xs text-muted">{(editing.preview_audio_tracks || []).length} audio(s) added</span>
                     )}
                   </div>
-                  {audioPct > 0 && audioPct < 100 && (
+                  {audioStatus && <p className="mt-2 text-xs text-muted">{audioStatus}</p>}
+                  {audioPct > 0 && (
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
                       <div className="h-full bg-gold transition-all" style={{ width: `${audioPct}%` }} />
                     </div>
                   )}
-                  {editing.preview_audio_url && <audio controls preload="none" src={editing.preview_audio_url} className="mt-2 h-9 w-full" />}
+                  {!!(editing.preview_audio_tracks || []).length && (
+                    <ul className="mt-3 space-y-3">
+                      {(editing.preview_audio_tracks || []).map((track, index) => (
+                        <li key={track.url} className="rounded-xl border border-line bg-panel p-3">
+                          <div className="mb-2 flex items-center gap-2">
+                            <FileAudio size={14} className="shrink-0 text-gold" />
+                            <span className="min-w-0 flex-1 truncate text-xs font-semibold text-silver" title={track.name}>{index + 1}. {track.name}</span>
+                            <span className="shrink-0 text-[10px] text-muted">{track.size ? `${(track.size / 1048576).toFixed(1)} MB` : 'Existing audio'}</span>
+                            <button type="button" onClick={() => removePreviewAudio(track.url)} className="shrink-0 rounded px-2 py-1 text-xs text-crimson hover:bg-crimson/10">Remove</button>
+                          </div>
+                          <audio controls preload="none" src={track.url} className="h-9 w-full" />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-2 text-[11px] text-muted">Select 10, 15 or more audio files together. Files are uploaded one by one with resumable progress. Changes are saved to the product when you click Save changes / Create product.</p>
                 </Field>
 
                 <Field label="Display order" hint="Lower numbers appear first in the catalogue's default sort">
