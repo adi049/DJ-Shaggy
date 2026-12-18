@@ -69,7 +69,12 @@ export async function uploadPreviewAudio(
     'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav',
     'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/flac',
   ]);
-  const mime = (file.type || '').toLowerCase();
+  const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  const inferredMime: Record<string, string> = {
+    mp3: 'audio/mpeg', wav: 'audio/wav', wave: 'audio/wav', m4a: 'audio/mp4',
+    aac: 'audio/aac', ogg: 'audio/ogg', flac: 'audio/flac',
+  };
+  const mime = (file.type || inferredMime[extension] || '').toLowerCase();
   if (!allowed.has(mime)) throw new Error('Unsupported format. Use MP3, WAV, M4A, AAC, OGG or FLAC.');
 
   const token = await getToken();
