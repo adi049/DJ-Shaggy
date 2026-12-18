@@ -8,6 +8,8 @@ export interface Collection {
   sort_order: number; published: boolean;
 }
 
+export interface ProductPreviewAudio { name: string; url: string; size: number; path?: string }
+
 export interface Product {
   id: number; name: string; slug: string; description: string;
   price: number; original_price: number | null; track_count: number;
@@ -15,7 +17,7 @@ export interface Product {
   artwork_url: string; preview_note: string; genre_id: number | null; collection_id: number | null;
   created_at: string; genres?: Genre | null;
   delivery_link?: string; drive_folder_url?: string; drive_folder_id?: string;
-  preview_audio_url?: string; sort_order?: number; is_available?: boolean;
+  preview_audio_url?: string; preview_audio_tracks?: ProductPreviewAudio[]; sort_order?: number; is_available?: boolean;
   collection_ids?: number[];
 }
 
