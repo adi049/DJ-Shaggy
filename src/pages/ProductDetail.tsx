@@ -74,6 +74,9 @@ export default function ProductDetail() {
   }
 
   const pct = discountPct(p.price, p.original_price);
+  const previewTracks = Array.isArray(p.preview_audio_tracks) && p.preview_audio_tracks.length
+    ? p.preview_audio_tracks
+    : (p.preview_audio_url ? [{ name: 'Preview audio', url: p.preview_audio_url, size: 0 }] : []);
   const inCart = cart.has('product', p.id);
   const add = () => cart.add({ type: 'product', id: p.id, name: p.name, slug: p.slug, price: p.price, artwork_url: p.artwork_url });
 
@@ -134,20 +137,31 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {p.preview_audio_url && (
+            {previewTracks.length > 0 && (
               <div className="mt-5 rounded-xl border border-gold/25 bg-panel p-4">
-                <p className="mb-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+                <p className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
                   <Eq bars={4} height={12} /> Preview this playlist
+                  <span className="ml-auto rounded-full bg-gold/10 px-2 py-0.5 text-[10px] tracking-normal text-gold">{previewTracks.length} preview(s)</span>
                 </p>
-                <button
-                  onClick={() => player.play({ name: p.name, url: p.preview_audio_url!, artwork_url: p.artwork_url, slug: p.slug })}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gold/15 px-5 py-2.5 text-sm font-bold text-gold transition-colors hover:bg-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-                >
-                  {player.track?.url === p.preview_audio_url && player.playing
-                    ? <><Pause size={16} /> Pause preview</>
-                    : <><Play size={16} /> Play preview</>}
-                </button>
-                <p className="mt-2 text-[11px] text-muted">Plays in the site player \u2014 keep browsing while it plays.</p>
+                <div className="space-y-2">
+                  {previewTracks.map((preview, index) => {
+                    const active = player.track?.url === preview.url;
+                    return (
+                      <div key={preview.url} className="flex items-center gap-3 rounded-lg border border-line bg-ink/60 p-2.5">
+                        <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-silver" title={preview.name}>{preview.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => player.play({ name: preview.name, url: preview.url, artwork_url: p.artwork_url, slug: p.slug })}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-gold/15 px-3 py-2 text-xs font-bold text-gold transition-colors hover:bg-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                          aria-label={active && player.playing ? `Pause ${preview.name}` : `Play ${preview.name}`}
+                        >
+                          {active && player.playing ? <><Pause size={14} /> Pause</> : <><Play size={14} /> Play</>}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
