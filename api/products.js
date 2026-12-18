@@ -12,7 +12,10 @@ function flatten(list, { admin }) {
     const collectionIds = [...new Set([p.collection_id, ...cps.map((c) => c.collection_id)].filter(Boolean))];
     return {
       ...p,
-      preview_audio_tracks: Array.isArray(m?.preview_audio_tracks) && m.preview_audio_tracks.length\n        ? m.preview_audio_tracks\n        : (m?.preview_audio_url ? [{ name: 'Preview audio', url: m.preview_audio_url, size: 0 }] : []),\n      preview_audio_url: m?.preview_audio_url || (Array.isArray(m?.preview_audio_tracks) ? m.preview_audio_tracks[0]?.url : '') || '',
+      preview_audio_tracks: Array.isArray(m?.preview_audio_tracks) && m.preview_audio_tracks.length
+        ? m.preview_audio_tracks
+        : (m?.preview_audio_url ? [{ name: 'Preview audio', url: m.preview_audio_url, size: 0 }] : []),
+      preview_audio_url: m?.preview_audio_url || (Array.isArray(m?.preview_audio_tracks) ? m.preview_audio_tracks[0]?.url : '') || '',
       sort_order: m?.sort_order ?? 0,
       is_available: m?.is_available !== false,
       collection_ids: collectionIds,
