@@ -2,7 +2,7 @@ import supabase from './db-client.js';
 import { setCors, verifyAdmin, PUBLIC_PRODUCT_COLS, slugify, audit } from './_utils.js';
 
 const ADMIN_COLS = '*,genres(id,name,slug,accent),product_meta(preview_audio_url,preview_audio_tracks,sort_order,is_available),collection_products(collection_id)';
-const META_COLS = ',product_meta(preview_audio_url,sort_order,is_available),collection_products(collection_id)';
+const META_COLS = ',product_meta(preview_audio_url,preview_audio_tracks,sort_order,is_available),collection_products(collection_id)';
 
 // Flatten the 1:1 meta table onto the product and apply availability + manual ordering.
 function flatten(list, { admin }) {
