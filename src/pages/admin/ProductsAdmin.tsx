@@ -34,7 +34,7 @@ export default function ProductsAdmin() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
-  useEsc(!!editing, () => setEditing(null));
+  useEsc(!!editing && !audioStatus, () => setEditing(null));
 
   const load = async () => {
     setLoading(true);
@@ -303,14 +303,14 @@ export default function ProductsAdmin() {
         {editing && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm" onClick={() => setEditing(null)} />
+              className="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm" onClick={() => { if (!audioStatus) setEditing(null); }} />
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}
               className="fixed inset-x-4 top-[4vh] bottom-[4vh] z-50 mx-auto max-w-2xl overflow-y-auto rounded-2xl border border-line bg-coal p-6 sm:inset-x-0"
             >
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="font-display text-lg font-bold">{editing.id ? `Edit: ${editing.name}` : 'New product'}</h2>
-                <button onClick={() => setEditing(null)} className="rounded-lg p-2 text-muted hover:bg-panel2" aria-label="Close"><X size={18} /></button>
+                <button onClick={() => setEditing(null)} disabled={!!audioStatus} className="rounded-lg p-2 text-muted hover:bg-panel2 disabled:opacity-40" aria-label="Close" title={audioStatus ? 'Wait for audio uploads to finish' : 'Close'}><X size={18} /></button>
               </div>
 
               <div className="space-y-4">
@@ -553,12 +553,12 @@ export default function ProductsAdmin() {
                 {error && <p className="rounded-lg border border-crimson/30 bg-crimson/10 px-3.5 py-2.5 text-xs text-crimson">{error}</p>}
 
                 <div className="flex justify-end gap-3 border-t border-line pt-4">
-                  <button onClick={() => setEditing(null)} className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-muted hover:text-silver">
+                  <button onClick={() => setEditing(null)} disabled={!!audioStatus} className="rounded-lg border border-line px-4 py-2.5 text-xs font-semibold text-muted hover:text-silver disabled:opacity-40">
                     Cancel
                   </button>
-                  <button onClick={save} disabled={saving}
+                  <button onClick={save} disabled={saving || !!audioStatus}
                     className="rounded-lg bg-gold px-5 py-2.5 text-xs font-bold text-ink hover:bg-gold-soft disabled:opacity-50">
-                    {saving ? 'Saving…' : editing.id ? 'Save changes' : 'Create product'}
+                    {audioStatus ? 'Uploading audio…' : saving ? 'Saving…' : editing.id ? 'Save changes' : 'Create product'}
                   </button>
                 </div>
               </div>
