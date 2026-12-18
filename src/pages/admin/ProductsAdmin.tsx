@@ -373,7 +373,7 @@ export default function ProductsAdmin() {
                     placeholder="bollywood, remix, wedding" />
                 </Field>
 
-                <Field label={`Preview audio tracks (${(editing.preview_audio_tracks || []).length}/50)`} hint="Add multiple MP3/WAV/M4A/AAC/OGG/FLAC previews. Up to 50 tracks per product, 100 MB per file. Large files upload directly to resumable Supabase Storage.">
+                <Field label={`Preview audio tracks (${(editing.preview_audio_tracks || []).length}/50)`} hint="Add multiple MP3/WAV/M4A/AAC/OGG/FLAC previews. Up to 50 tracks per product, 50 MB per file on the current Supabase Free plan. Large files upload directly to resumable Supabase Storage.">
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3.5 py-2 text-xs font-semibold text-silver hover:border-gold/50">
                       <Upload size={14} /> {audioPct > 0 && audioPct < 100 ? `Uploading ${audioPct}%` : 'Add audio files'}
