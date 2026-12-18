@@ -80,10 +80,10 @@ export async function uploadPreviewAudio(
   const token = await getToken();
   if (!token) throw new Error('Admin session expired. Please sign in again.');
 
-  const signResponse = await fetch('/api/preview-audio-upload', {
+  const signResponse = await fetch('/api/upload', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ fileName: file.name, contentType: mime, fileSize: file.size }),
+    body: JSON.stringify({ kind: 'preview-audio-sign', fileName: file.name, contentType: mime, fileSize: file.size }),
   });
   const signed = await signResponse.json().catch(() => ({})) as SignedUpload & { error?: string };
   if (!signResponse.ok || !signed.token || !signed.path || !signed.publicUrl) {
