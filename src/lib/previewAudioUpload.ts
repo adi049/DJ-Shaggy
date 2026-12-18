@@ -1,6 +1,6 @@
 import { getToken } from './api';
 
-const MAX_PREVIEW_AUDIO_BYTES = 100 * 1024 * 1024;
+const MAX_PREVIEW_AUDIO_BYTES = 50 * 1024 * 1024;
 const CHUNK_SIZE = 6 * 1024 * 1024;
 const RETRY_DELAYS = [0, 1500, 3000, 6000, 10000];
 
@@ -64,7 +64,7 @@ export async function uploadPreviewAudio(
   onProgress?: (percent: number) => void,
 ): Promise<UploadedPreviewAudio> {
   if (!file || file.size <= 0) throw new Error('Choose a non-empty audio file.');
-  if (file.size > MAX_PREVIEW_AUDIO_BYTES) throw new Error('Each preview audio can be up to 100 MB.');
+  if (file.size > MAX_PREVIEW_AUDIO_BYTES) throw new Error('Each preview audio can be up to 50 MB.');
   const allowed = new Set([
     'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav',
     'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/flac',
