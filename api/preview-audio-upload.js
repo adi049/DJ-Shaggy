@@ -2,7 +2,7 @@ import supabase from './db-client.js';
 import { setCors, verifyAdmin, rateLimit, logApi, audit } from './_utils.js';
 import crypto from 'crypto';
 
-const MAX_AUDIO_BYTES = 100 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 const AUDIO_TYPES = new Set([
   'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav',
   'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/flac',
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     const { fileName, contentType, fileSize } = req.body || {};
     const size = Number(fileSize);
     if (!Number.isFinite(size) || size <= 0 || size > MAX_AUDIO_BYTES) {
-      return res.status(400).json({ error: 'Each preview audio must be between 1 byte and 100 MB.' });
+      return res.status(400).json({ error: 'Each preview audio must be between 1 byte and 50 MB.' });
     }
     const mime = String(contentType || '').toLowerCase().split(';')[0].trim();
     if (!AUDIO_TYPES.has(mime)) {
