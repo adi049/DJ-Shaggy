@@ -1,7 +1,7 @@
 import supabase from './db-client.js';
 import { setCors, verifyAdmin, PUBLIC_PRODUCT_COLS, slugify, audit } from './_utils.js';
 
-const ADMIN_COLS = '*,genres(id,name,slug,accent),product_meta(preview_audio_url,sort_order,is_available),collection_products(collection_id)';
+const ADMIN_COLS = '*,genres(id,name,slug,accent),product_meta(preview_audio_url,preview_audio_tracks,sort_order,is_available),collection_products(collection_id)';
 const META_COLS = ',product_meta(preview_audio_url,sort_order,is_available),collection_products(collection_id)';
 
 // Flatten the 1:1 meta table onto the product and apply availability + manual ordering.
@@ -12,7 +12,7 @@ function flatten(list, { admin }) {
     const collectionIds = [...new Set([p.collection_id, ...cps.map((c) => c.collection_id)].filter(Boolean))];
     return {
       ...p,
-      preview_audio_url: m?.preview_audio_url || '',
+      preview_audio_tracks: Array.isArray(m?.preview_audio_tracks) && m.preview_audio_tracks.length\n        ? m.preview_audio_tracks\n        : (m?.preview_audio_url ? [{ name: 'Preview audio', url: m.preview_audio_url, size: 0 }] : []),\n      preview_audio_url: m?.preview_audio_url || (Array.isArray(m?.preview_audio_tracks) ? m.preview_audio_tracks[0]?.url : '') || '',
       sort_order: m?.sort_order ?? 0,
       is_available: m?.is_available !== false,
       collection_ids: collectionIds,
@@ -25,13 +25,31 @@ function flatten(list, { admin }) {
 }
 
 async function saveMeta(id, body) {
+  const tracks = Array.isArray(body.preview_audio_tracks)
+    ? body.preview_audio_tracks.slice(0, 50).map((track) => {
+        const url = String(track?.url || '').trim();
+        let validUrl = '';
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') validUrl = parsed.toString();
+        } catch { /* invalid preview URL is ignored */ }
+        return {
+          name: String(track?.name || 'Preview audio').trim().slice(0, 180),
+          url: validUrl,
+          size: Math.max(0, Number(track?.size) || 0),
+        };
+      }).filter((track) => track.url)
+    : (body.preview_audio_url ? [{ name: 'Preview audio', url: String(body.preview_audio_url), size: 0 }] : []);
   const row = {
     product_id: id,
-    preview_audio_url: String(body.preview_audio_url || ''),
+    // Keep the legacy field populated with the first audio for older cards/builds.
+    preview_audio_url: tracks[0]?.url || '',
+    preview_audio_tracks: tracks,
     sort_order: parseInt(body.sort_order, 10) || 0,
     is_available: body.is_available !== false,
   };
-  await supabase.from('product_meta').upsert(row, { onConflict: 'product_id' });
+  const { error } = await supabase.from('product_meta').upsert(row, { onConflict: 'product_id' });
+  if (error) throw error;
 }
 
 async function saveCollections(id, body) {
